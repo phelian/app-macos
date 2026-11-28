@@ -131,6 +131,34 @@ jobs:
               commit -am "immurok $VERSION"
           git push origin HEAD:main
 
+  # Point the Nix flake at the pkg that was just published, so
+  # `nix flake update immurok` picks it up. Skipped for pre-releases. Never
+  # fails the release: run nix/bump.sh <version> by hand if the push is
+  # rejected (e.g. main moved or is protected).
+  nix-bump:
+    needs: build
+    if: github.event_name == 'push' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Bump nix/release.json
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          nix/bump.sh "$VERSION"
+          if git diff --quiet -- nix/release.json; then
+            echo "nix/release.json already at $VERSION"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "nix: immurok $VERSION" -- nix/release.json
+          git push origin HEAD:main
+
   # Discord card. Called from here because the release above is created with
   # GITHUB_TOKEN, which never triggers `on: release` in another workflow.
   announce:
