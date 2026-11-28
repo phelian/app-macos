@@ -5,7 +5,7 @@
   ...
 }: let
   cfg = config.programs.immurok;
-  pamModule = "/usr/local/lib/pam/pam_immurok.so";
+  pamModule = "${cfg.package}/lib/pam/pam_immurok.so";
 in {
   options.programs.immurok = {
     enable = lib.mkEnableOption "the immurok menu bar app, imk CLI and PAM module";
@@ -34,7 +34,7 @@ in {
       echo >&2 "installing immurok..."
       mkdir -p /usr/local/bin /usr/local/lib/pam
       install -m 755 ${cfg.package}/bin/imk /usr/local/bin/imk
-      install -m 444 ${cfg.package}/lib/pam/pam_immurok.so ${pamModule}
+      install -m 444 ${pamModule} /usr/local/lib/pam/pam_immurok.so
       if ! ${pkgs.diffutils}/bin/cmp --silent ${cfg.package}/Applications/immurok.app/Contents/MacOS/immurok /Applications/immurok.app/Contents/MacOS/immurok; then
         rm -rf /Applications/immurok.app
         cp -R ${cfg.package}/Applications/immurok.app /Applications/immurok.app

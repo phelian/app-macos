@@ -98,7 +98,7 @@ The flake repackages the signed release pkg and ships a nix-darwin module, so th
 }
 ```
 
-On activation the module copies the three artifacts to the paths the app expects (`/Applications/immurok.app`, `/usr/local/bin/imk`, `/usr/local/lib/pam/pam_immurok.so`) and puts `pam_immurok` first in the nix-darwin managed `/etc/pam.d/sudo_local`. Set `programs.immurok.sudoAuth = false` to skip the PAM line.
+On activation the module copies the three artifacts to the paths the app expects (`/Applications/immurok.app`, `/usr/local/bin/imk`, `/usr/local/lib/pam/pam_immurok.so`) and puts `pam_immurok` first in the nix-darwin managed `/etc/pam.d/sudo_local`. The PAM line points at the module in the Nix store, since sudo fails outright when a listed module is missing. Set `programs.immurok.sudoAuth = false` to skip the PAM line.
 
 `/etc/pam.d/authorization` is not managed by nix-darwin and is left untouched. After the first activation, provision the PAM key with `sudo imk pam-key install`.
 
